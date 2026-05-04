@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArrowMaker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>🏹 ArrowMaker</h1>
+    <p class="subtitle">シンプルな矢印ジェネレーター</p>
+
+    <div class="controls">
+      <div class="control-group">
+        <label>方向</label>
+        <div class="direction-grid">
+          <button class="dir-btn" data-dir="↖">↖</button>
+          <button class="dir-btn active" data-dir="↑">↑</button>
+          <button class="dir-btn" data-dir="↗">↗</button>
+          <button class="dir-btn" data-dir="←">←</button>
+          <button class="dir-btn center-btn" disabled>●</button>
+          <button class="dir-btn" data-dir="→">→</button>
+          <button class="dir-btn" data-dir="↙">↙</button>
+          <button class="dir-btn" data-dir="↓">↓</button>
+          <button class="dir-btn" data-dir="↘">↘</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label>スタイル</label>
+        <select id="styleSelect">
+          <option value="solid">─── ソリッド</option>
+          <option value="dashed">- - - ダッシュ</option>
+          <option value="dotted">··· ドット</option>
+          <option value="double">═══ ダブル</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>サイズ</label>
+        <input type="range" id="sizeRange" min="40" max="200" value="80" />
+        <span id="sizeValue">80px</span>
+      </div>
+
+      <div class="control-group">
+        <label>太さ</label>
+        <input type="range" id="weightRange" min="1" max="16" value="4" />
+        <span id="weightValue">4px</span>
+      </div>
+
+      <div class="control-group">
+        <label>色</label>
+        <input type="color" id="colorPicker" value="#3b82f6" />
+      </div>
+
+      <div class="control-group">
+        <label>矢頭</label>
+        <select id="headSelect">
+          <option value="normal">通常</option>
+          <option value="open">オープン</option>
+          <option value="none">なし</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="preview-area">
+      <svg id="arrowSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="copySvgBtn">SVG をコピー</button>
+      <button class="btn secondary" id="downloadBtn">PNG ダウンロード</button>
+      <button class="btn ghost" id="copyEmojiBtn">絵文字コピー</button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

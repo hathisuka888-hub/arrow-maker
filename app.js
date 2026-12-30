@@ -90,6 +90,31 @@ function getSvgString() {
   return new XMLSerializer().serializeToString(svg);
 }
 
+// 表示中の SVG を背景透過の PNG に変換する（高解像度用に PNG_SCALE 倍で描画）
+const PNG_SCALE = 4;
+
+async function renderPng() {
+  const svg = document.getElementById('arrowSvg').cloneNode(true);
+  const { width, height } = svg.viewBox.baseVal;
+  const canvas = document.createElement('canvas');
+  canvas.width = width * PNG_SCALE;
+  canvas.height = height * PNG_SCALE;
+
+  // width/height がないと SVG を画像として描画できないブラウザがある
+  svg.setAttribute('width', canvas.width);
+  svg.setAttribute('height', canvas.height);
+
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  await img.decode();
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG encoding failed')), 'image/png');
+  });
+}
+
 document.querySelectorAll('.dir-btn[data-dir]').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.dir-btn').forEach(b => b.classList.remove('active'));
@@ -135,16 +160,19 @@ document.getElementById('copyEmojiBtn').addEventListener('click', () => {
   navigator.clipboard.writeText(emoji).then(() => showToast(`${emoji} コピーしたべ！`));
 });
 
-document.getElementById('downloadBtn').addEventListener('click', () => {
-  const svgStr = getSvgString();
-  const blob = new Blob([svgStr], { type: 'image/svg+xml' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'arrow.svg';
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast('ダウンロードしたべ！');
+document.getElementById('downloadBtn').addEventListener('click', async () => {
+  try {
+    const url = URL.createObjectURL(await renderPng());
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'arrow.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('ダウンロードしたべ！');
+  } catch (err) {
+    console.error(err);
+    showToast('PNG を作れなかったべ…');
+  }
 });
 
 buildSvg();

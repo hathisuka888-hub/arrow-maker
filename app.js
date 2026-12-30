@@ -17,6 +17,9 @@ const ANGLE_MAP = {
   '↖': -135, '↗': -45, '↙': 135, '↘': 45,
 };
 
+// 通常の矢頭では、線の丸い端が先端からはみ出さないよう線を手前で止める（線の太さに対する倍率）
+const HEAD_INSET = 2;
+
 function buildSvg() {
   const svg = document.getElementById('arrowSvg');
   const W = 320, H = 200;
@@ -30,7 +33,7 @@ function buildSvg() {
     marker.setAttribute('id', 'arrowhead');
     marker.setAttribute('markerWidth', '10');
     marker.setAttribute('markerHeight', '7');
-    marker.setAttribute('refX', state.head === 'open' ? '5' : '10');
+    marker.setAttribute('refX', state.head === 'open' ? 5 : 10 - HEAD_INSET);
     marker.setAttribute('refY', '3.5');
     marker.setAttribute('orient', 'auto');
 
@@ -57,8 +60,9 @@ function buildSvg() {
 
   const x1 = cx - Math.cos(rad) * half;
   const y1 = cy - Math.sin(rad) * half;
-  const x2 = cx + Math.cos(rad) * half;
-  const y2 = cy + Math.sin(rad) * half;
+  const end = half - (state.head === 'normal' ? HEAD_INSET * state.weight : 0);
+  const x2 = cx + Math.cos(rad) * end;
+  const y2 = cy + Math.sin(rad) * end;
 
   const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
   line.setAttribute('x1', x1);
